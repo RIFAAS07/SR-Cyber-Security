@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR Cyber Security App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="logo-wrapper">
+                <i class="ph ph-shield-check shield-icon"></i>
+                <h2 style="font-size: 1.2rem;">SR Cyber Security</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-target="port-scanner">
+                    <i class="ph ph-scan"></i> Port Scanner
+                </button>
+                <button class="nav-btn" data-target="whois-lookup">
+                    <i class="ph ph-identification-card"></i> WHOIS Lookup
+                </button>
+                <button class="nav-btn" data-target="dns-scanner">
+                    <i class="ph ph-list-magnifying-glass"></i> DNS Recon
+                </button>
+                <button class="nav-btn" data-target="header-analyzer">
+                    <i class="ph ph-lock-key"></i> Header Analyzer
+                </button>
+                <button class="nav-btn" data-target="subdomain-finder">
+                    <i class="ph ph-tree-structure"></i> Subdomain Finder
+                </button>
+                <button class="nav-btn" data-target="directory-scanner">
+                    <i class="ph ph-folder-open"></i> Directory Scanner
+                </button>
+                <button class="nav-btn" data-target="scan-history" id="btnLoadHistory">
+                    <i class="ph ph-clock-counter-clockwise"></i> Scan History
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- Global Target Input (used across all tools) -->
+            <section class="global-search glass-panel">
+                <div class="input-wrapper">
+                    <i class="ph ph-globe input-icon"></i>
+                    <input type="text" id="globalTarget" value="redynox.com" placeholder="Enter Target Domain or IP (e.g. redynox.com)" required autocomplete="off">
+                </div>
+                <p style="text-align: center; color: var(--primary); margin-top: 10px; font-size: 0.9rem;">
+                    <i class="ph ph-info"></i> Tip: Enter a domain above, then select a tool from the left menu and click its button to scan!
+                </p>
+            </section>
+
+            <!-- Port Scanner Section -->
+            <section id="port-scanner" class="tool-section active glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>Network Port Scanner</h2>
+                        <p>Identify open ports and running services on the target.</p>
+                    </div>
+                    <button id="btnScanPorts" class="btn-primary">
+                        <span>Scan Ports</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-port" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-port" class="results-state hidden">
+                    <div class="table-wrapper">
+                        <table id="portsTable">
+                            <thead><tr><th>Port</th><th>Status</th><th>Service</th></tr></thead>
+                            <tbody id="portsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WHOIS Lookup Section -->
+            <section id="whois-lookup" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>WHOIS Lookup</h2>
+                        <p>Extract domain registration and owner details.</p>
+                    </div>
+                    <button id="btnScanWhois" class="btn-primary">
+                        <span>Fetch WHOIS</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-whois" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-whois" class="results-state hidden">
+                    <pre id="whoisOutput" class="code-block"></pre>
+                </div>
+            </section>
+
+            <!-- DNS Recon Section -->
+            <section id="dns-scanner" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>DNS Reconnaissance</h2>
+                        <p>Discover A, MX, NS, and TXT records for infrastructure mapping.</p>
+                    </div>
+                    <button id="btnScanDns" class="btn-primary">
+                        <span>Scan DNS</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-dns" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-dns" class="results-state hidden">
+                    <pre id="dnsOutput" class="code-block"></pre>
+                </div>
+            </section>
+
+            <!-- Header Analyzer Section -->
+            <section id="header-analyzer" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>HTTP Header Analyzer</h2>
+                        <p>Analyze server response headers and identify missing security headers.</p>
+                    </div>
+                    <button id="btnScanHeaders" class="btn-primary">
+                        <span>Analyze Headers</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-headers" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-headers" class="results-state hidden">
+                    <pre id="headersOutput" class="code-block"></pre>
+                </div>
+            </section>
+
+            <!-- Subdomain Finder Section -->
+            <section id="subdomain-finder" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>Subdomain Finder</h2>
+                        <p>Find hidden subdomains associated with the target domain.</p>
+                    </div>
+                    <button id="btnScanSubdomains" class="btn-primary">
+                        <span>Find Subdomains</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-subdomains" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-subdomains" class="results-state hidden">
+                    <pre id="subdomainsOutput" class="code-block"></pre>
+                </div>
+            </section>
+
+            <!-- Directory Scanner Section -->
+            <section id="directory-scanner" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>Hidden Directory Scanner</h2>
+                        <p>Fuzz for common sensitive files and admin panels.</p>
+                    </div>
+                    <button id="btnScanDirectories" class="btn-primary">
+                        <span>Fuzz Directories</span> <i class="ph ph-play"></i>
+                    </button>
+                </header>
+                <div id="loader-directories" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-directories" class="results-state hidden">
+                    <pre id="directoriesOutput" class="code-block"></pre>
+                </div>
+            </section>
+
+            <!-- Scan History Section -->
+            <section id="scan-history" class="tool-section glass-panel">
+                <header class="section-header">
+                    <div>
+                        <h2>Scan History Database</h2>
+                        <p>View records of all your previous reconnaissance scans.</p>
+                    </div>
+                    <button id="btnRefreshHistory" class="btn-primary">
+                        <i class="ph ph-arrows-clockwise"></i> <span>Refresh</span>
+                    </button>
+                </header>
+                <div id="loader-history" class="loading-state hidden"><div class="spinner"></div></div>
+                <div id="res-history" class="results-state">
+                    <div class="table-wrapper">
+                        <table id="historyTable">
+                            <thead><tr><th>ID</th><th>Target</th><th>Tool Used</th><th>Status</th><th>Time</th></tr></thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Banner -->
+            <div id="globalError" class="alert alert-danger hidden">
+                <i class="ph ph-warning"></i> <span id="errorMsg"></span>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Navigation Logic
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.tool-section');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.add('active');
+                
+                if (btn.dataset.target === 'scan-history') {
+                    loadHistory();
+                }
+            });
+        });
+
+        const showError = (msg) => {
+            const err = document.getElementById('globalError');
+            document.getElementById('errorMsg').innerText = msg;
+            err.classList.remove('hidden');
+            setTimeout(() => err.classList.add('hidden'), 5000);
+        };
+
+        const getTarget = () => {
+            const val = document.getElementById('globalTarget').value.trim();
+            if (!val) throw new Error("Please enter a target domain or IP.");
+            return val;
+        };
+
+        async function fetchTool(endpoint, loaderId, resId, bodyData, onSuccess) {
+            document.getElementById(loaderId).classList.remove('hidden');
+            document.getElementById(resId).classList.add('hidden');
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(bodyData)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                onSuccess(data);
+                document.getElementById(resId).classList.remove('hidden');
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                document.getElementById(loaderId).classList.add('hidden');
+            }
+        }
+
+        // 1. Port Scanner
+        document.getElementById('btnScanPorts').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/scan', 'loader-port', 'res-port', {target}, (data) => {
+                    const tbody = document.getElementById('portsTableBody');
+                    tbody.innerHTML = '';
+                    if (data.open_ports.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="3">No common ports open.</td></tr>';
+                        return;
+                    }
+                    data.open_ports.forEach(p => {
+                        tbody.innerHTML += `<tr>
+                            <td><span class="port-num">${p.port}</span></td>
+                            <td><span class="status-open">Open</span></td>
+                            <td class="service-name">${p.service}</td>
+                        </tr>`;
+                    });
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 2. WHOIS Lookup
+        document.getElementById('btnScanWhois').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/whois', 'loader-whois', 'res-whois', {target}, (data) => {
+                    document.getElementById('whoisOutput').innerText = JSON.stringify(data, null, 2);
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 3. DNS Recon
+        document.getElementById('btnScanDns').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/dns', 'loader-dns', 'res-dns', {target}, (data) => {
+                    document.getElementById('dnsOutput').innerText = JSON.stringify(data, null, 2);
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 4. Header Analyzer
+        document.getElementById('btnScanHeaders').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/headers', 'loader-headers', 'res-headers', {target}, (data) => {
+                    document.getElementById('headersOutput').innerText = JSON.stringify(data, null, 2);
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 5. Subdomain Finder
+        document.getElementById('btnScanSubdomains').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/subdomains', 'loader-subdomains', 'res-subdomains', {target}, (data) => {
+                    document.getElementById('subdomainsOutput').innerText = JSON.stringify(data, null, 2);
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 6. Directory Scanner
+        document.getElementById('btnScanDirectories').addEventListener('click', () => {
+            try {
+                const target = getTarget();
+                fetchTool('/directory-scan', 'loader-directories', 'res-directories', {target}, (data) => {
+                    document.getElementById('directoriesOutput').innerText = JSON.stringify(data, null, 2);
+                });
+            } catch(e) { showError(e.message); }
+        });
+
+        // 7. Scan History Logic
+        async function loadHistory() {
+            document.getElementById('loader-history').classList.remove('hidden');
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            
+            try {
+                const res = await fetch('/api/history');
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to load history");
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5">No scan history found.</td></tr>';
+                } else {
+                    data.forEach(row => {
+                        const date = new Date(row.timestamp).toLocaleString();
+                        const statusClass = row.status === 'Success' ? 'safe' : 'danger';
+                        tbody.innerHTML += `<tr>
+                            <td>#${row.id}</td>
+                            <td><strong>${row.target}</strong></td>
+                            <td><span class="service-name">${row.scan_type}</span></td>
+                            <td class="${statusClass}">${row.status}</td>
+                            <td style="color: var(--text-muted); font-size: 0.9em;">${date}</td>
+                        </tr>`;
+                    });
+                }
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                document.getElementById('loader-history').classList.add('hidden');
+            }
+        }
+        
+        document.getElementById('btnRefreshHistory').addEventListener('click', loadHistory);
+
+    </script>
+</body>
+</html>
